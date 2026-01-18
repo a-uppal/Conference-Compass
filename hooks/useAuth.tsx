@@ -26,12 +26,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Get initial session
+    // Get initial session with timeout to prevent hanging
+    const timeoutId = setTimeout(() => {
+      setIsLoading(false);
+    }, 5000);
+
     supabase.auth.getSession().then(({ data: { session } }) => {
+      clearTimeout(timeoutId);
       setSession(session);
       setUser(session?.user ?? null);
       setIsLoading(false);
     }).catch(() => {
+      clearTimeout(timeoutId);
       setIsLoading(false);
     });
 
